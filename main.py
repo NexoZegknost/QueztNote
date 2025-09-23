@@ -11,6 +11,7 @@ def main(page: ft.Page):
     page.bgcolor = palette.BG
     page.appbar = ft.AppBar(
         title=ft.Text(value="QueztNote", font_family="title"),
+        leading=ft.Container(ft.Image(src="img/QueztNote-transparent.png")),
         bgcolor=palette.PRIMARY,
         center_title=True,
     )
@@ -23,7 +24,15 @@ def main(page: ft.Page):
     # Components
     in_progress_tasks = ft.Column()
     completed_tasks = ft.Column()
-    task_input = ft.TextField(label="Add a task...", expand=True, color=palette.BLACK)
+    task_input = ft.TextField(
+        label="Add a task...",
+        expand=True,
+        color=palette.BLACK,
+        bgcolor=palette.BG,
+        focused_border_color=palette.PRIMARY,
+        focused_color=palette.PRIMARY,
+        hover_color=palette.HIGHLIGHT,
+    )
 
     # Create tasks
     def createTask(e):
@@ -223,8 +232,26 @@ def main(page: ft.Page):
                 ),
                 in_progress_tasks,
             )
+            if len(in_progress_tasks.controls) == 0:
+                page.add(
+                    ft.Text(
+                        value="You haven't created any tasks yet!",
+                        font_family="title",
+                        text_align="center",
+                        color=palette.BLACK,
+                    )
+                )
         elif destination == 1:
             page.add(completed_tasks)
+            if len(completed_tasks.controls) == 0:
+                page.add(
+                    ft.Text(
+                        value="You haven't completed any tasks yet!",
+                        font_family="title",
+                        text_align="center",
+                        color=palette.BLACK,
+                    )
+                )
         page.update()
 
     # Navigation bar
@@ -239,16 +266,37 @@ def main(page: ft.Page):
         ],
         bgcolor=palette.SECONDARY,
         on_change=changePage,
+        indicator_color=palette.PRIMARY,
+        animation_duration=700,
     )
 
     # Default page -> page index = 0
     page.add(
         ft.Row(
-            [task_input, ft.ElevatedButton(text="Add", on_click=createTask)],
+            [
+                task_input,
+                ft.ElevatedButton(
+                    text="Add task",
+                    on_click=createTask,
+                    bgcolor=palette.PRIMARY,
+                    color=palette.WHITE,
+                    height=40,
+                    icon=ft.Icons.ADD_ROUNDED,
+                ),
+            ],
             alignment="center",
         ),
         in_progress_tasks,
     )
+    if len(in_progress_tasks.controls) == 0:
+        page.add(
+            ft.Text(
+                value="You haven't created any tasks yet!",
+                font_family="title",
+                text_align="center",
+                color=palette.BLACK,
+            )
+        )
 
 
 ft.app(target=main, assets_dir="assets")
