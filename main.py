@@ -41,13 +41,13 @@ def main(page: ft.Page):
             return
         taskID = DB.createTask(content=task_input.value)
         if taskID:
-            task = addTask(task_input.value, taskID)
+            task = addTask(task_input.value, taskID, False)
             in_progress_tasks.controls.append(task)
             task_input.value = ""
             page.update()
 
     # Add tasks
-    def addTask(title, taskID):
+    def addTask(title, taskID, state):
 
         taskContent = ft.Text(value=title, expand=True, color=palette.BLACK)
 
@@ -212,7 +212,7 @@ def main(page: ft.Page):
             alignment="spaceBetween",
         )
 
-        if page.navigation_bar.selected_index == 0:
+        if state == False:
             task.controls.clear()
             task.controls.append(taskContent)
             task.controls.append(editTaskBtn)
@@ -255,6 +255,16 @@ def main(page: ft.Page):
                         color=palette.BLACK,
                     )
                 )
+                page.update()
+            if len(in_progress_tasks.controls) == 0:
+                page.add(
+                    ft.Text(
+                        value="You haven't created any tasks yet!",
+                        font_family="title",
+                        text_align="center",
+                        color=palette.BLACK,
+                    )
+                )
         elif destination == 1:
             page.add(completed_tasks)
             if len(completed_tasks.controls) == 0:
@@ -283,10 +293,11 @@ def main(page: ft.Page):
         indicator_color=palette.PRIMARY,
         animation_duration=700,
     )
+    page.navigation_bar.selected_index = 0
 
     # Load tasks
     for t in DB.queryTask():
-        taskUI = addTask(t["content"], t["id"])
+        taskUI = addTask(t["content"], t["id"], t["state"])
         if t["state"] == True:
             completed_tasks.controls.append(taskUI)
         else:
@@ -310,15 +321,6 @@ def main(page: ft.Page):
         ),
         in_progress_tasks,
     )
-    if len(in_progress_tasks.controls) == 0:
-        page.add(
-            ft.Text(
-                value="You haven't created any tasks yet!",
-                font_family="title",
-                text_align="center",
-                color=palette.BLACK,
-            )
-        )
 
 
 ft.app(target=main, assets_dir="assets")
