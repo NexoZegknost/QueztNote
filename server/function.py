@@ -19,10 +19,8 @@ def createTask(content):
 
 def queryTask():
     response = SUPABASE.table("tasks").select("*").execute()
-    if len(response.data) != 0:
-        return True, response.data
-    else:
-        return False, []
+    data = response.data if response.data else []
+    return data
 
 
 def altarTask(id, content):
@@ -43,16 +41,17 @@ def doneTask(id):
         return False
 
 
-def removeTask(id):
-    response = SUPABASE.table("tasks").delete().eq("id", id).execute()
+def undoTask(id):
+    response = SUPABASE.table("tasks").update({"state": False}).eq("id", id).execute()
     if len(response.data) != 0:
         return True
     else:
         return False
 
 
-def getLastTaskId():
-    response = (
-        SUPABASE.table("tasks").select("id").order("id", desc=True).limit(1).execute()
-    )
-    return response.data[0]["id"]
+def removeTask(id):
+    response = SUPABASE.table("tasks").delete().eq("id", id).execute()
+    if len(response.data) != 0:
+        return True
+    else:
+        return False

@@ -1,5 +1,6 @@
 import flet as ft
 import assets.theme.palette as palette
+import server.function as DB
 
 
 def main(page: ft.Page):
@@ -38,13 +39,15 @@ def main(page: ft.Page):
     def createTask(e):
         if task_input.value.strip() == "":
             return
-        task = addTask(task_input.value)
-        in_progress_tasks.controls.append(task)
-        task_input.value = ""
-        page.update()
+        taskID = DB.createTask(content=task_input.value)
+        if taskID:
+            task = addTask(task_input.value, taskID)
+            in_progress_tasks.controls.append(task)
+            task_input.value = ""
+            page.update()
 
     # Add tasks
-    def addTask(title):
+    def addTask(title, taskID):
 
         taskContent = ft.Text(value=title, expand=True, color=palette.BLACK)
 
@@ -57,6 +60,7 @@ def main(page: ft.Page):
                 if editField.value.strip() != "":
                     taskContent.value = editField.value
                     taskContent.update()
+                    DB.altarTask(taskID, editField.value)
                     dlg.open = False
                     page.update()
 
@@ -106,6 +110,7 @@ def main(page: ft.Page):
                 def deleteTaskBtn(event):
                     dlg.open = False
                     completed_tasks.controls.remove(task)
+                    DB.removeTask(taskID)
                     page.update()
 
                 def close_dialog():
@@ -160,6 +165,8 @@ def main(page: ft.Page):
                 task.controls.append(removeTaskBtn)
                 in_progress_tasks.controls.remove(task)
                 completed_tasks.controls.append(task)
+                DB.doneTask(taskID)
+
             page.update()
 
         def undoTask(e):
@@ -170,6 +177,7 @@ def main(page: ft.Page):
                 task.controls.append(doneTaskBtn)
                 completed_tasks.controls.remove(task)
                 in_progress_tasks.controls.append(task)
+                DB.undoTask(taskID)
             page.update()
 
         # Create a task
@@ -216,10 +224,6 @@ def main(page: ft.Page):
             task.controls.append(removeTaskBtn)
         return task
 
-    # Load tasks
-    def loadTask(e):
-        pass
-
     # Change page function
     def changePage(e):
         page.controls.clear()
@@ -227,7 +231,17 @@ def main(page: ft.Page):
         if destination == 0:
             page.add(
                 ft.Row(
-                    [task_input, ft.ElevatedButton("Thêm", on_click=createTask)],
+                    [
+                        task_input,
+                        ft.ElevatedButton(
+                            text="Add task",
+                            icon=ft.Icons.ADD_OUTLINED,
+                            on_click=createTask,
+                            color=palette.WHITE,
+                            bgcolor=palette.PRIMARY,
+                            height=40,
+                        ),
+                    ],
                     alignment="center",
                 ),
                 in_progress_tasks,
@@ -269,6 +283,14 @@ def main(page: ft.Page):
         indicator_color=palette.PRIMARY,
         animation_duration=700,
     )
+
+    # Load tasks
+    for t in DB.queryTask():
+        taskUI = addTask(t["content"], t["id"])
+        if t["state"] == True:
+            completed_tasks.controls.append(taskUI)
+        else:
+            in_progress_tasks.controls.append(taskUI)
 
     # Default page -> page index = 0
     page.add(
