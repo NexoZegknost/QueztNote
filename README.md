@@ -17,7 +17,7 @@ Install QueztNote with pip
 1. Set up enviroment
 ```bash
   python -m venv .venv
-.venv\Scripts\Activate.ps1
+  .venv\Scripts\Activate.ps1
   pip install flet supabase
 ```
 2. Clone my project
